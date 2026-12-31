@@ -20,35 +20,16 @@ external_components:
   - source:
       type: local
       path: components
-    components: [xiao_rgb_pwm, xiao_thread_ota, xiao_thread_low_power]
+    components: [xiao_rgb_pwm, xiao_qspi_sleep]
 
 xiao_rgb_pwm:
 
-xiao_thread_ota:
-
-xiao_thread_low_power:
+xiao_qspi_sleep:
 
 logger:
   baud_rate: 0
   logs:
     preferences: WARN
-
-api:
-  reboot_timeout: 0s
-
-network:
-  enable_ipv6: true
-
-openthread:
-  device_type: MTD
-  poll_period: 1s
-  tlv: !secret thread_active_dataset_tlvs
-  force_dataset: true
-
-ota:
-  - platform: zephyr_mcumgr
-    transport:
-      udp: true
 
 switch:
   - platform: template

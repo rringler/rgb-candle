@@ -1,28 +1,20 @@
 #include "xiao_thread_low_power.h"
 
-#include <cerrno>
 #include <openthread/link.h>
 #include <openthread/thread.h>
-#include <zephyr/device.h>
 #include <zephyr/mgmt/mcumgr/mgmt/callbacks.h>
-#include <zephyr/pm/device.h>
 
 #include "esphome/core/log.h"
 
 namespace esphome::xiao_thread_low_power {
 
-static constexpr char TAG[] = "xiao_thread_low_power";
 static constexpr char OTA_TIMEOUT[] = "ota_timeout";
 static constexpr char OTA_START_RETRY[] = "ota_start_retry";
 static constexpr uint32_t FAST_POLL_MS = 250;
 static constexpr uint32_t OTA_INACTIVITY_MS = 60'000;
-static const auto *const QSPI_FLASH = DEVICE_DT_GET(DT_NODELABEL(p25q16h));
 
 void XiaoThreadLowPower::setup() {
   idle_poll_period_ms_ = thread_->get_poll_period();
-  const int result = device_is_ready(QSPI_FLASH) ? pm_device_action_run(QSPI_FLASH, PM_DEVICE_ACTION_SUSPEND) : -ENODEV;
-  if (result != 0 && result != -EALREADY)
-    ESP_LOGW(TAG, "Could not suspend external QSPI flash: %d", result);
 
   static auto *const component = this;
   static mgmt_callback listener{
