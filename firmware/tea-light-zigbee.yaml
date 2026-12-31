@@ -1,0 +1,172 @@
+packages:
+  common: !include common.yaml
+
+esphome:
+  name: tea-light-zigbee
+  friendly_name: Tea Light Zigbee
+
+# ESPHome's Zephyr/nRF52 Zigbee backend currently supports switch, number,
+# sensor, and binary_sensor (max 8 endpoints), but not native ZCL light.
+# We keep candle_light internal and expose 8 Zigbee endpoints:
+#   1. Candle Power (switch)
+#   2. Candle Flicker (switch)
+#   3. Christmas Mode (switch)
+#   4. Brightness (number)
+#   5. Red (number)
+#   6. Green (number)
+#   7. Blue (number)
+#   8. Flicker Depth (number, from common.yaml)
+zigbee:
+  power_source: BATTERY
+  sleepy: true
+
+# Keep non-Zigbee-exposed entities internal so we stay within the 8-endpoint cap.
+light:
+  - id: !extend candle_light
+    internal: true
+
+switch:
+  - id: !extend swap_green_blue
+    internal: true
+  - platform: template
+    name: Candle Power
+    id: zigbee_power
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: |-
+          auto call = id(candle_light).turn_on();
+          call.set_brightness(id(zigbee_brightness).state / 100.0f);
+          call.set_rgb(
+              id(zigbee_red).state / 100.0f,
+              id(zigbee_green).state / 100.0f,
+              id(zigbee_blue).state / 100.0f
+          );
+          if (id(zigbee_flicker).state) {
+            call.set_effect("Candle Flicker");
+          } else if (id(zigbee_christmas).state) {
+            call.set_effect("Christmas");
+          } else {
+            call.set_effect("None");
+          }
+          call.perform();
+    turn_off_action:
+      - light.turn_off: candle_light
+  - platform: template
+    name: Candle Flicker
+    id: zigbee_flicker
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - switch.turn_off: zigbee_christmas
+      - lambda: |-
+          if (id(zigbee_power).state) {
+            auto call = id(candle_light).turn_on();
+            call.set_effect("Candle Flicker");
+            call.perform();
+          }
+    turn_off_action:
+      - lambda: |-
+          if (id(zigbee_power).state && !id(zigbee_christmas).state) {
+            auto call = id(candle_light).turn_on();
+            call.set_effect("None");
+            call.perform();
+          }
+  - platform: template
+    name: Christmas Mode
+    id: zigbee_christmas
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - switch.turn_off: zigbee_flicker
+      - lambda: |-
+          if (id(zigbee_power).state) {
+            auto call = id(candle_light).turn_on();
+            call.set_effect("Christmas");
+            call.perform();
+          }
+    turn_off_action:
+      - lambda: |-
+          if (id(zigbee_power).state && !id(zigbee_flicker).state) {
+            auto call = id(candle_light).turn_on();
+            call.set_effect("None");
+            call.perform();
+          }
+
+number:
+  - id: !extend flicker_speed
+    internal: true
+  - id: !extend flicker_dip_rate
+    internal: true
+  - platform: template
+    name: Brightness
+    id: zigbee_brightness
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 70
+    optimistic: true
+    restore_value: true
+    set_action:
+      - lambda: |-
+          if (id(candle_light).remote_values.is_on()) {
+            auto call = id(candle_light).turn_on();
+            call.set_brightness(x / 100.0f);
+            call.set_transition_length(0);
+            call.perform();
+          }
+  - platform: template
+    name: Red
+    id: zigbee_red
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 100
+    optimistic: true
+    restore_value: true
+    set_action:
+      - lambda: |-
+          if (id(candle_light).remote_values.is_on()) {
+            auto call = id(candle_light).turn_on();
+            call.set_rgb(x / 100.0f, id(zigbee_green).state / 100.0f, id(zigbee_blue).state / 100.0f);
+            call.set_transition_length(0);
+            call.perform();
+          }
+  - platform: template
+    name: Green
+    id: zigbee_green
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 55
+    optimistic: true
+    restore_value: true
+    set_action:
+      - lambda: |-
+          if (id(candle_light).remote_values.is_on()) {
+            auto call = id(candle_light).turn_on();
+            call.set_rgb(id(zigbee_red).state / 100.0f, x / 100.0f, id(zigbee_blue).state / 100.0f);
+            call.set_transition_length(0);
+            call.perform();
+          }
+  - platform: template
+    name: Blue
+    id: zigbee_blue
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    set_action:
+      - lambda: |-
+          if (id(candle_light).remote_values.is_on()) {
+            auto call = id(candle_light).turn_on();
+            call.set_rgb(id(zigbee_red).state / 100.0f, id(zigbee_green).state / 100.0f, x / 100.0f);
+            call.set_transition_length(0);
+            call.perform();
+          }
