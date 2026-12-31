@@ -21,7 +21,7 @@ An RGB candle running ESPHome over Thread on a **Seeed Studio XIAO nRF52840**.
 
 ## Bill of Materials
 
-See **[`electronics/BOM.md`](electronics/BOM.md)** for a complete orderable BOM with exact MPNs, globally stocked equivalents, and links to Octopart, DigiKey, Mouser, Seeed Studio, and AliExpress.
+See **[`electronics/BOM.md`](electronics/BOM.md)** for a complete orderable BOM with exact MPNs, globally stocked equivalents, and links to DigiKey, Mouser, and AliExpress.
 
 Quick summary (per candle):
 * **Seeed Studio XIAO nRF52840** (`102010448`, non-Sense recommended for lowest idle power)
