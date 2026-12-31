@@ -86,7 +86,7 @@ All STL models are in [`cad/`](cad/) (`base.stl`, `flame.stl`, `star.stl`, `tree
 
 | Feature | Thread (`tea-light-thread.yaml`) | Zigbee (`tea-light-zigbee.yaml`) |
 |---|---|---|
-| Home Assistant Integration | Native ESPHome API (full RGB Light + effects + Battery Voltage) | ZHA / Zigbee2MQTT ≥ 2.8.0 (8 endpoints: Power, Flicker, Christmas, Brightness, R, G, B, Flicker Depth) |
+| Home Assistant Integration | Native ESPHome API (full RGB Light + effects + Battery Voltage) | ZHA / Zigbee2MQTT ≥ 2.8.0 (8 endpoints: Power, Flicker, Brightness, R, G, B, Flicker Depth, Battery Voltage) |
 | OTA Updates | UDP `zephyr_mcumgr` over Thread (auto fast-poll 250 ms during DFU) | USB UF2 |
 | Flash / RAM (`xiao_ble`) | 99.5% of MCUboot swap (`387,263 / 389,120 B`, ~1.8 KB headroom) / 45.1% RAM | 42.1% Flash / 23.5% RAM |
 
