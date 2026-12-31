@@ -10,12 +10,12 @@ esphome:
 # We keep candle_light internal and expose 8 Zigbee endpoints:
 #   1. Candle Power (switch)
 #   2. Candle Flicker (switch)
-#   3. Christmas Mode (switch)
-#   4. Brightness (number)
-#   5. Red (number)
-#   6. Green (number)
-#   7. Blue (number)
-#   8. Flicker Depth (number, from common.yaml)
+#   3. Brightness (number)
+#   4. Red (number)
+#   5. Green (number)
+#   6. Blue (number)
+#   7. Flicker Depth (number, from common.yaml)
+#   8. Battery Voltage (sensor, from common.yaml)
 zigbee:
   power_source: BATTERY
   sleepy: true
@@ -42,13 +42,7 @@ switch:
               id(zigbee_green).state / 100.0f,
               id(zigbee_blue).state / 100.0f
           );
-          if (id(zigbee_flicker).state) {
-            call.set_effect("Candle Flicker");
-          } else if (id(zigbee_christmas).state) {
-            call.set_effect("Christmas");
-          } else {
-            call.set_effect("None");
-          }
+          call.set_effect(id(zigbee_flicker).state ? "Candle Flicker" : "None");
           call.perform();
     turn_off_action:
       - light.turn_off: candle_light
@@ -58,7 +52,6 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     turn_on_action:
-      - switch.turn_off: zigbee_christmas
       - lambda: |-
           if (id(zigbee_power).state) {
             auto call = id(candle_light).turn_on();
@@ -67,27 +60,7 @@ switch:
           }
     turn_off_action:
       - lambda: |-
-          if (id(zigbee_power).state && !id(zigbee_christmas).state) {
-            auto call = id(candle_light).turn_on();
-            call.set_effect("None");
-            call.perform();
-          }
-  - platform: template
-    name: Christmas Mode
-    id: zigbee_christmas
-    optimistic: true
-    restore_mode: RESTORE_DEFAULT_OFF
-    turn_on_action:
-      - switch.turn_off: zigbee_flicker
-      - lambda: |-
           if (id(zigbee_power).state) {
-            auto call = id(candle_light).turn_on();
-            call.set_effect("Christmas");
-            call.perform();
-          }
-    turn_off_action:
-      - lambda: |-
-          if (id(zigbee_power).state && !id(zigbee_flicker).state) {
             auto call = id(candle_light).turn_on();
             call.set_effect("None");
             call.perform();
