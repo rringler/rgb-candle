@@ -6,12 +6,12 @@ $fn = 96;
 
 // --- Core Parametric Dimensions (mm) ---
 outer_d        = 39.0;   // Matches IKEA SKATGAS & standard tealight holders
-wall_t         = 1.4;    // 36.2 mm ID cavity (0.6 mm radial clearance for 35.0 mm PCB)
+wall_t         = 1.2;    // 36.6 mm ID cavity (3 perimeters @ 0.4mm nozzle; fits 35.0 mm PCB & 6x17x32mm LiPo)
 total_h        = 25.4;   // Matches original base.stl height
 floor_t        = 1.6;
 
-// 601730 LiPo battery cradle (internal cavity)
-bat_len        = 31.2;   // 30 mm cell + 1.2 mm clearance
+// 601730 LiPo battery cradle (internal cavity — sized for 6.0 x 17 x 32 mm w/ PCM)
+bat_len        = 32.5;   // 32 mm cell w/ PCM + 0.5 mm clearance
 bat_wid        = 17.6;   // 17 mm cell + 0.6 mm clearance
 bat_h          = 6.8;    // 6.0 mm cell + 0.8 mm clearance
 cradle_wall    = 1.2;
